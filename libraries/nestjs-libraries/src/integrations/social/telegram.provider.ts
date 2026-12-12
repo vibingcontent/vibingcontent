@@ -144,7 +144,10 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
   private processMedia(mediaFiles: PostDetails['media']) {
     return (mediaFiles || []).map((media) => {
       let mediaUrl = media.path;
-      if (mediaStorage === 'local' && mediaUrl.startsWith(frontendURL)) {
+      if (
+        ['local', 'hybrid'].includes(mediaStorage) &&
+        mediaUrl.startsWith(frontendURL)
+      ) {
         mediaUrl = mediaUrl.replace(frontendURL, '');
       }
       // node-telegram-bot-api uploads any existing local path it is given, so
