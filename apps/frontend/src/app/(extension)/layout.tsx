@@ -21,7 +21,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <VariableContextComponent
           language="en"
           storageProvider={
-            process.env.STORAGE_PROVIDER! as 'local' | 'cloudflare'
+            // hybrid uploads go through the backend, which picks the storage
+            (process.env.STORAGE_PROVIDER === 'hybrid'
+              ? 'local'
+              : process.env.STORAGE_PROVIDER!) as 'local' | 'cloudflare'
           }
           stripeClient=""
           environment={process.env.NODE_ENV!}

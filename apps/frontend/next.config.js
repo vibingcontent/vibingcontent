@@ -39,7 +39,7 @@ const nextConfig = {
       {
         source: '/api/uploads/:path*',
         destination:
-          process.env.STORAGE_PROVIDER === 'local' ? '/uploads/:path*' : '/404',
+          ['local', 'hybrid'].includes(process.env.STORAGE_PROVIDER) ? '/uploads/:path*' : '/404',
         permanent: true,
       },
     ];
@@ -49,7 +49,7 @@ const nextConfig = {
       {
         source: '/uploads/:path*',
         destination:
-          process.env.STORAGE_PROVIDER === 'local'
+          ['local', 'hybrid'].includes(process.env.STORAGE_PROVIDER)
             ? '/api/uploads/:path*'
             : '/404',
       },

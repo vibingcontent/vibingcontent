@@ -1,6 +1,7 @@
 import { CloudflareStorage } from './cloudflare.storage';
 import { IUploadProvider } from './upload.interface';
 import { LocalStorage } from './local.storage';
+import { HybridStorage } from './hybrid.storage';
 import { IMediaProcessor } from './media.processor.interface';
 import { RunPodMediaProcessor } from './runpod.media.processor';
 import {
@@ -18,17 +19,28 @@ export class UploadFactory {
       case 'local':
         return new LocalStorage(process.env.UPLOAD_DIRECTORY!);
       case 'cloudflare':
-        return new CloudflareStorage(
-          process.env.CLOUDFLARE_ACCOUNT_ID!,
-          process.env.CLOUDFLARE_ACCESS_KEY!,
-          process.env.CLOUDFLARE_SECRET_ACCESS_KEY!,
-          process.env.CLOUDFLARE_REGION!,
-          process.env.CLOUDFLARE_BUCKETNAME!,
-          process.env.CLOUDFLARE_BUCKET_URL!
+        return UploadFactory.cloudStorage();
+      // local disk first, the bucket once the disk runs low
+      case 'hybrid':
+        return new HybridStorage(
+          new LocalStorage(process.env.UPLOAD_DIRECTORY!),
+          UploadFactory.cloudStorage(),
+          process.env.UPLOAD_DIRECTORY!
         );
       default:
         throw new Error(`Invalid storage type ${storageProvider}`);
     }
+  }
+
+  private static cloudStorage() {
+    return new CloudflareStorage(
+      process.env.CLOUDFLARE_ACCOUNT_ID!,
+      process.env.CLOUDFLARE_ACCESS_KEY!,
+      process.env.CLOUDFLARE_SECRET_ACCESS_KEY!,
+      process.env.CLOUDFLARE_REGION!,
+      process.env.CLOUDFLARE_BUCKETNAME!,
+      process.env.CLOUDFLARE_BUCKET_URL!
+    );
   }
 
   // Normalization needs presigned URLs, so it is only available on cloud storage

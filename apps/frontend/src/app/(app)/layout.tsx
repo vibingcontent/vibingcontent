@@ -49,7 +49,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       >
         <VariableContextComponent
           storageProvider={
-            process.env.STORAGE_PROVIDER! as 'local' | 'cloudflare'
+            // hybrid uploads go through the backend, which picks the storage
+            (process.env.STORAGE_PROVIDER === 'hybrid'
+              ? 'local'
+              : process.env.STORAGE_PROVIDER!) as 'local' | 'cloudflare'
           }
           environment={process.env.NODE_ENV!}
           backendUrl={process.env.NEXT_PUBLIC_BACKEND_URL!}

@@ -1,3 +1,4 @@
+import { s3Endpoint } from './s3.endpoint';
 import {
   S3Client,
   PutObjectCommand,
@@ -47,7 +48,7 @@ class CloudflareStorage implements IUploadProvider {
     private _uploadUrl: string
   ) {
     this._client = new S3Client({
-      endpoint: `https://${accountID}.r2.cloudflarestorage.com`,
+      endpoint: s3Endpoint(accountID),
       region,
       credentials: {
         accessKeyId: accessKey,
